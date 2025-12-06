@@ -1,0 +1,27 @@
+// HIGH-LEVEL (educational) Kotlin example — Android
+// 1) In AndroidManifest: declare ACCESS_FINE_LOCATION and INTERNET
+// 2) At runtime, request permission from the user
+// 3) Use FusedLocationProviderClient to get last known location
+// 4) Send it to your server over HTTPS only after explicit user action
+
+// Request permission (pseudo)
+if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+    != PackageManager.PERMISSION_GRANTED) {
+    ActivityCompat.requestPermissions(this,
+        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), LOCATION_REQ_CODE)
+}
+
+// After permission granted and user taps "Share location" button:
+val fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+    if (location != null) {
+        val lat = location.latitude
+        val lon = location.longitude
+        // Send to server with HTTPS and user consent
+        sendLocationToServerSecurely(lat, lon)
+    } else {
+        // Request active location update
+    }
+}
+
+// sendLocationToServerSecurely: use HTTPS, include user token, and show UI confirmation
